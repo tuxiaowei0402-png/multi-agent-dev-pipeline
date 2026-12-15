@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Run {
+  id           String      @id @default(cuid())
+  title        String
+  prompt       String
+  status       String      @default("QUEUED")
+  fixRound     Int         @default(0)
+  mode         String      @default("demo")
+  planJson     String?
+  finalCode    String?
+  errorMessage String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  steps        AgentStep[]
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model AgentStep {
+  id           String    @id @default(cuid())
+  runId        String
+  iteration    Int
+  agentRole    String
+  status       String    @default("RUNNING")
+  outputJson   String?
+  codeSnapshot String?
+  durationMs   Int?
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+}
